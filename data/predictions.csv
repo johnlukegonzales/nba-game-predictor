@@ -1,0 +1,4 @@
+game_date,home_team,away_team,p_home,model_version,trained_through,predicted_at_utc,home_won
+2026-12-22,OKC,DET,0.5774,2026-12-21-logreg_core,2026-06-13,2026-12-22T06:09:51+00:00,
+2026-12-22,GSW,DAL,0.4748,2026-12-21-logreg_core,2026-06-13,2026-12-22T06:09:51+00:00,
+2026-12-22,WAS,TOR,0.3897,2026-12-21-logreg_core,2026-06-13,2026-12-22T06:09:51+00:00,

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>NBA game odds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap">
+<style>
+:root{
+  --bg:#eceff1; --ink:#11202e; --muted:#52606d; --rule:#c5ced6; --off:#d3d9df; --pick:#34495e;
+  --display:"Archivo","Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --text:"Archivo","Avenir Next","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1720; --ink:#e6ebf0; --muted:#9aa7b4; --rule:#2b3745; --off:#222d39; --pick:#4a5d70}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--text)}
+main{max-width:46rem;margin:0 auto;padding:clamp(1.5rem,5vw,3.5rem) 1.25rem 3.5rem}
+h1{font:900 clamp(2.1rem,8vw,3.6rem)/1.02 var(--display);letter-spacing:-.015em;margin:0 0 1.1rem}
+.date{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.dek{max-width:34rem;margin:0 0 2.6rem}
+ol{margin:0;padding:0;list-style:none}
+.game{margin:0 0 2.2rem}
+.band{display:flex;height:5.4rem;border:2px solid var(--ink)}
+.side{display:flex;flex-direction:column;justify-content:space-between;min-width:6rem;padding:.45rem .75rem;background:var(--off);color:var(--ink)}
+.side.pick{background:var(--team,var(--pick));color:var(--on-team,#fff);box-shadow:inset 0 -.32rem 0 currentColor;padding-bottom:.7rem}
+.side.home{text-align:right}
+.abbr{font:800 1.05rem/1 var(--display);letter-spacing:.02em}
+.pct{font:800 2.3rem/.95 var(--display);font-variant-numeric:tabular-nums}
+.pct small{font-size:1.1rem;margin-left:.08em}
+.names{margin:.55rem 0 0}
+.inj{margin:.3rem 0 0;color:var(--muted);font-size:.9rem}
+.inj strong{color:var(--ink);font-weight:800}
+.detail{margin:0;color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.notes{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.4rem;max-width:36rem}
+.notes p{margin:0 0 1rem}
+.foot{color:var(--muted);font-size:.875rem;max-width:36rem}
+.sample{border-left:3px solid var(--ink);padding-left:.8rem;margin:0 0 2rem;color:var(--muted);font-size:.95rem}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <p class="date" id="date"></p>
+  <h1 id="title">Loading the games</h1>
+  <p class="dek" id="dek"></p>
+  <p class="sample" id="sample" hidden></p>
+  <ol id="games"></ol>
+  <section class="notes" id="notes" hidden>
+    <p>The model only knows each team's results so far this season and last. It has no idea who is injured, resting or traded, so a 60% pick still loses about four games in ten.</p>
+    <p>A fair line is the American odds that a win chance implies with no sportsbook margin added. It is the model's opinion, not a price anyone will offer you.</p>
+    <p id="injnote" hidden>The injury lines come from the NBA's official report. The model does not use them. Teams keep updating the report until tip-off, so check it again before the game.</p>
+    <p id="record"></p>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+const TEAMS = {ATL:"Atlanta Hawks",BOS:"Boston Celtics",BRK:"Brooklyn Nets",CHI:"Chicago Bulls",CHO:"Charlotte Hornets",CLE:"Cleveland Cavaliers",DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",LAC:"Los Angeles Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHO:"Phoenix Suns",POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
+const COLORS = {ATL:["#C8102E","#FDB927"],BOS:["#007A33","#FFFFFF"],BRK:["#1A1A1A","#FFFFFF"],CHI:["#CE1141","#000000"],CHO:["#00788C","#1D1160"],CLE:["#860038","#FDBB30"],DAL:["#00538C","#B8C4CA"],DEN:["#0E2240","#FEC524"],DET:["#1D42BA","#FFFFFF"],GSW:["#1D428A","#FFC72C"],HOU:["#CE1141","#C4CED4"],IND:["#002D62","#FDBB30"],LAC:["#C8102E","#FFFFFF"],LAL:["#552583","#FDB927"],MEM:["#12173F","#5D76A9"],MIA:["#98002E","#F9A01B"],MIL:["#00471B","#EEE1C6"],MIN:["#0C2340","#78BE20"],NOP:["#0C2340","#85714D"],NYK:["#006BB6","#FFFFFF"],OKC:["#007AC1","#FFFFFF"],ORL:["#0077C0","#FFFFFF"],PHI:["#006BB6","#FFFFFF"],PHO:["#1D1160","#E56020"],POR:["#BA0C2F","#000000"],SAC:["#5A2D81","#FFFFFF"],SAS:["#2B2B2B","#C4CED4"],TOR:["#CE1141","#000000"],UTA:["#002B5C","#F9A01B"],WAS:["#002B5C","#FFFFFF"]};
+const SAMPLE = `game_date,home_team,away_team,p_home,model_version,trained_through,predicted_at_utc,home_won
+2026-12-22,OKC,DET,0.5774,2026-12-21-logreg_core,2026-06-13,,
+2026-12-22,GSW,DAL,0.4748,2026-12-21-logreg_core,2026-06-13,,
+2026-12-22,WAS,TOR,0.3897,2026-12-21-logreg_core,2026-06-13,,`;
+const WORDS = ["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen"];
+const $ = id => document.getElementById(id);
+const name = a => TEAMS[a] || a;
+
+function parse(text){
+  const [head, ...lines] = text.trim().split(/\r?\n/);
+  const cols = head.split(",");
+  return lines.filter(Boolean).map(l => {
+    const v = l.split(","), r = {};
+    cols.forEach((c, i) => r[c] = (v[i] || "").trim());
+    r.p = parseFloat(r.p_home);
+    r.won = r.home_won === "" ? null : Number(r.home_won);
+    return r;
+  }).filter(r => !isNaN(r.p));
+}
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const utcDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fmt = (s, o) => utcDate(s).toLocaleDateString("en-US", {timeZone: "UTC", ...o});
+const easternToday = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+const line = p => { const v = p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p; const n = Math.round(v); return (n < 0 ? "\u2212" : "+") + Math.abs(n); };
+
+function side(abbr, pct, isPick, isHome){
+  const s = el("div", "side" + (isPick ? " pick" : "") + (isHome ? " home" : ""));
+  s.style.flex = pct + " 1 0";
+  if (isPick && COLORS[abbr]) { s.style.setProperty("--team", COLORS[abbr][0]); s.style.setProperty("--on-team", COLORS[abbr][1]); }
+  s.append(el("span", "abbr", abbr));
+  const p = el("span", "pct", String(pct)); p.append(el("small", null, "%"));
+  s.append(p);
+  return s;
+}
+async function loadInjuries(){
+  try {
+    const res = await fetch("data/injuries.json?" + Date.now(), {cache: "no-store"});
+    if (!res.ok) throw new Error(res.status);
+    const j = await res.json();
+    return Array.isArray(j.teams) ? j : null;
+  } catch (e) { return null; }
+}
+function injLine(abbr, inj, day){
+  const t = inj && inj.teams.find(x => x.team === abbr && x.date === day);
+  if (!t) return null;
+  const p = el("p", "inj");
+  p.append(el("strong", null, abbr + " "));
+  const parts = ["Out", "Doubtful", "Questionable", "Probable"].map(st => {
+    const ps = t.players.filter(x => x.status === st);
+    return ps.length ? st + ": " + ps.map(x => x.reason ? `${x.player} (${x.reason})` : x.player).join(", ") : null;
+  }).filter(Boolean);
+  p.append(document.createTextNode(parts.length ? parts.join(". ") + "." : (t.pending ? "report not filed yet." : "nobody listed.")));
+  return p;
+}
+function etLabel(s){
+  const [h, m] = s.split(" ")[1].split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"} ET`;
+}
+const SAMPLE_TIMES = {"2026-12-22|WAS|TOR": {tip: "19:00", seq: 1}, "2026-12-22|OKC|DET": {tip: "20:00", seq: 2}, "2026-12-22|GSW|DAL": {tip: "22:30", seq: 3}};
+const usesInj = v => /_inj/.test(v || "") && !String(v).endsWith("+noinj");
+const gameKey = r => `${r.game_date}|${r.home_team}|${r.away_team}`;
+async function loadTimes(sample){
+  if (sample) return new Map(Object.entries(SAMPLE_TIMES));
+  const m = new Map();
+  try {
+    const res = await fetch("data/schedule.json?" + Date.now(), {cache: "no-store"});
+    if (!res.ok) throw new Error(res.status);
+    const days = (await res.json()).days || {};
+    for (const [d, gs] of Object.entries(days)) gs.forEach(g => m.set(`${d}|${g.home}|${g.away}`, {tip: g.tip_et, seq: g.seq}));
+  } catch (e) { /* no schedule file yet: games stay in log order */ }
+  return m;
+}
+const mins = t => { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const num = v => v == null ? Infinity : v;
+function inTipOrder(games, times){
+  return games.map((r, i) => ({r, i, t: times.get(gameKey(r)) || {}}))
+    .sort((a, b) => num(mins(a.t.tip)) - num(mins(b.t.tip)) || num(a.t.seq) - num(b.t.seq) || a.i - b.i)
+    .map(x => x.r);
+}
+function gameItem(r, final, inj){
+  const home = Math.round(r.p * 100), away = 100 - home;
+  const pickHome = r.p >= 0.5, close = Math.abs(r.p - 0.5) < 0.03;
+  const pickAbbr = pickHome ? r.home_team : r.away_team, pickPct = pickHome ? home : away;
+  const li = el("li", "game");
+  const band = el("div", "band");
+  band.setAttribute("role", "img");
+  band.setAttribute("aria-label", `${name(r.away_team)} ${away}%, ${name(r.home_team)} ${home}%`);
+  band.append(side(r.away_team, away, !pickHome, false), side(r.home_team, home, pickHome, true));
+  li.append(band, el("p", "names", `${name(r.away_team)} at ${name(r.home_team)}`));
+  let d = close ? `Close call, slight lean to ${pickAbbr} (${pickPct}%).` : `Pick: ${pickAbbr} (${pickPct}%).`;
+  d += ` Fair line ${r.home_team} ${line(r.p)}, ${r.away_team} ${line(1 - r.p)}.`;
+  if (final && r.won !== null){
+    const winner = r.won === 1 ? r.home_team : r.away_team;
+    d += ` Final: ${winner} won, so the pick was ${winner === pickAbbr ? "right" : "wrong"}.`;
+  }
+  if (/_inj/.test(r.model_version || "") && String(r.model_version).endsWith("+noinj")) d += " No injury report for this game, so this pick ignores injuries.";
+  li.append(el("p", "detail", d));
+  [injLine(r.away_team, inj, r.game_date), injLine(r.home_team, inj, r.game_date)].forEach(x => x && li.append(x));
+  return li;
+}
+
+async function load(){
+  try {
+    const res = await fetch("data/predictions.csv?" + Date.now(), {cache: "no-store"});
+    if (!res.ok) throw new Error(res.status);
+    const rows = parse(await res.text());
+    if (!rows.length) throw new Error("empty");
+    return {rows, sample: false};
+  } catch (e) {
+    return {rows: parse(SAMPLE), sample: true};
+  }
+}
+
+(async () => {
+  const {rows, sample} = await load();
+  const inj = await loadInjuries();
+  const times = await loadTimes(sample);
+  const pending = rows.filter(r => r.won === null);
+  const final = pending.length === 0;
+  const pool = final ? rows : pending;
+  const day = pool.map(r => r.game_date).sort().pop();
+  const games = inTipOrder(pool.filter(r => r.game_date === day), times);
+
+  const when = day === easternToday() ? "today" : "on " + fmt(day, {weekday: "long"});
+  $("date").textContent = fmt(day, {weekday: "long", month: "long", day: "numeric", year: "numeric"});
+  $("title").textContent = final
+    ? `Last results, ${fmt(day, {month: "long", day: "numeric"})}`
+    : `${WORDS[games.length] || games.length} game${games.length === 1 ? "" : "s"} ${when}`;
+  $("dek").textContent = "Each bar splits the model's chance of a win between the two teams, away team on the left and home team on the right. The team it picks is filled in its colors, with a stripe along the bottom." + (games.some(r => (times.get(gameKey(r)) || {}).tip) ? " Games are listed by tip-off time, Eastern." : "");
+  document.title = $("title").textContent + " | NBA game odds";
+
+  if (sample){
+    const s = $("sample");
+    s.textContent = "This is a saved example. The live log at data/predictions.csv couldn't be loaded, so these may not be today's games.";
+    s.hidden = false;
+  }
+  const ol = $("games");
+  games.forEach(r => ol.append(gameItem(r, final, inj)));
+
+  const scored = rows.filter(r => r.won !== null);
+  const right = scored.filter(r => (r.p >= 0.5) === (r.won === 1)).length;
+  if (scored.length){
+    $("record").textContent = `So far ${right} of ${scored.length} picks have been right (${Math.round(100 * right / scored.length)}%).` +
+      (scored.length < 100 ? " That is too few games to read much into yet." : "");
+  } else {
+    $("record").hidden = true;
+  }
+  $("notes").hidden = false;
+
+  const last = rows[rows.length - 1];
+  $("foot").textContent = `Model ${last.model_version}, trained on games through ${fmt(last.trained_through, {month: "long", day: "numeric", year: "numeric"})}. Each prediction is saved before tip-off and never edited afterward.`;
+  if (inj){
+    $("injnote").hidden = !games.some(r => inj.teams.some(t => t.date === r.game_date));
+    $("injnote").textContent = games.some(r => usesInj(r.model_version))
+      ? "The injury lines come from the NBA's official report, and the model uses them: a player listed out counts fully, a questionable one counts half, weighted by how well he has been playing. Picks are made in the morning, and teams keep updating the report until tip-off."
+      : "The injury lines come from the NBA's official report. The model does not use them. Teams keep updating the report until tip-off, so check it again before the game.";
+    $("foot").textContent += ` Injury report as of ${etLabel(inj.report_time_et)}.`;
+  }
+})();
+</script>
+</body>
+</html>

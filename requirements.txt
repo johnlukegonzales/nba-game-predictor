@@ -1,0 +1,7 @@
+# Pinned: model.joblib is a pickle, so training and daily runs must use the same scikit-learn.
+pandas==3.0.6
+numpy==2.5.4
+scikit-learn==1.9.1
+joblib
+nba_api
+streamlit==1.68.0
