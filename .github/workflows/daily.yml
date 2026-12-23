@@ -1,0 +1,68 @@
+name: Daily predictions
+
+on:
+  schedule:
+    - cron: "0 13 * * *"      # 13:00 UTC = 8am EST / 9am EDT, before the earliest tip-offs
+  workflow_dispatch:           # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write              # needed to commit the updated data and log
+
+concurrency:
+  group: nba-data              # never let two jobs edit the CSV / log at once
+  cancel-in-progress: false
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # The two steps below are best effort. If either fails, predictions still run and any
+      # game without injury information uses the plain model (its model_version ends in +noinj).
+      - uses: actions/setup-java@v4
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Injury report
+        continue-on-error: true
+        run: |
+          python -m venv .venv-injuries
+          .venv-injuries/bin/pip install -r requirements-injuries.txt
+          .venv-injuries/bin/python fetch_injuries.py --out data/injuries.json --history data/injury_history.jsonl
+
+      - name: Player game logs
+        continue-on-error: true
+        run: python update_players.py --team-csv data/nba_games_extended.csv --out data/player_games.csv.gz
+
+      - name: Update data, fill results, predict today
+        run: >
+          python run_daily.py
+          --csv data/nba_games_extended.csv
+          --model data/model.joblib
+          --log data/predictions.csv
+
+      # Runs even if a step above failed, so freshly fetched data is still saved.
+      - name: Commit changes
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "daily update $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
