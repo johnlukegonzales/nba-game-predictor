@@ -16,6 +16,8 @@ jobs:
   predict:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NBA_SOURCE: cdn            # stats.nba.com blocks cloud servers; use the static files on cdn.nba.com
     steps:
       - uses: actions/checkout@v4
 
