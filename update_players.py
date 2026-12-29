@@ -29,6 +29,11 @@ def game_score(d):
             - 0.4 * d["PF"] - d["TOV"])
 
 
+def _iso(dates):
+    """Any mix of Timestamps and 'YYYY-MM-DD' / 'YYYY-MM-DD 00:00:00' strings -> one 'YYYY-MM-DD' format."""
+    return pd.to_datetime(dates, format="mixed").dt.strftime("%Y-%m-%d")
+
+
 def build_player_rows(raw):
     d = raw[raw["WL"].isin(["W", "L"]) & (raw["MIN"].fillna(0) > 0)]
     return pd.DataFrame({
@@ -57,6 +62,8 @@ def fetch_player_season(season, season_type, retries=3):
 def update_player_games(old, today, seasons, fetcher=fetch_player_season, pause=0.0):
     """Returns (combined, n_new_rows). `old` may be None (first run)."""
     today = pd.Timestamp(today).normalize()
+    if old is not None and len(old):
+        old = old.assign(date=_iso(old["date"]))             # the file is read back with real dates; keep one string format
     frames = []
     for season in seasons:
         for season_type in SEASON_TYPES:
@@ -81,11 +88,12 @@ def update_player_games(old, today, seasons, fetcher=fetch_player_season, pause=
 
 def load_player_games(path):
     df = pd.read_csv(path)
-    df["date"] = pd.to_datetime(df["date"])
+    df["date"] = pd.to_datetime(df["date"], format="mixed")          # tolerates files that mix both date formats
     return df
 
 
 def save_player_games(df, path):
+    df = df.assign(date=_iso(df["date"]))                            # always 'YYYY-MM-DD', never with a time
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".tmp")
     os.close(fd)
     try:
