@@ -1,6 +1,6 @@
 {
- "report_time_et": "2026-12-29 02:00",
- "fetched_at_utc": "2026-12-29T07:10:55+00:00",
+ "report_time_et": "2026-12-29 15:30",
+ "fetched_at_utc": "2026-12-29T20:35:50+00:00",
  "teams": [
   {
    "date": "2026-12-29",
@@ -24,7 +24,7 @@
     },
     {
      "player": "CJ McCollum",
-     "status": "Questionable",
+     "status": "Probable",
      "reason": "left calf strain"
     },
     {
@@ -63,8 +63,13 @@
    "players": [
     {
      "player": "Nic Claxton",
-     "status": "Questionable",
+     "status": "Probable",
      "reason": "left midfoot sprain"
+    },
+    {
+     "player": "Zach Collins",
+     "status": "Questionable",
+     "reason": "illness"
     },
     {
      "player": "Jalen Smith",
@@ -136,7 +141,13 @@
    "date": "2026-12-29",
    "team": "HOU",
    "pending": false,
-   "players": []
+   "players": [
+    {
+     "player": "Tari Eason",
+     "status": "Questionable",
+     "reason": "left it band tightness"
+    }
+   ]
   },
   {
    "date": "2026-12-29",
@@ -182,17 +193,17 @@
     },
     {
      "player": "Darius Garland",
-     "status": "Questionable",
+     "status": "Doubtful",
      "reason": "left ankle sprain"
     },
     {
      "player": "Isaiah Jackson",
-     "status": "Questionable",
+     "status": "Probable",
      "reason": "illness"
     },
     {
      "player": "Baba Miller",
-     "status": "Questionable",
+     "status": "Probable",
      "reason": "right foot inflammation / soreness"
     },
     {
@@ -278,6 +289,11 @@
      "reason": "right external oblique muscle strain"
     },
     {
+     "player": "Ryan Rollins",
+     "status": "Out",
+     "reason": "lumbar spine spasm"
+    },
+    {
      "player": "Myles Turner",
      "status": "Out",
      "reason": "right mcl sprain"
@@ -352,11 +368,6 @@
      "reason": "right partially torn hamstring"
     },
     {
-     "player": "Jase Richardson",
-     "status": "Questionable",
-     "reason": "concussion protocol"
-    },
-    {
      "player": "Franz Wagner",
      "status": "Out",
      "reason": "left ankle sprain"
@@ -368,6 +379,11 @@
    "team": "PHI",
    "pending": false,
    "players": [
+    {
+     "player": "Jaylen Brown",
+     "status": "Questionable",
+     "reason": "left hamstring injury management"
+    },
     {
      "player": "Joel Embiid",
      "status": "Questionable",
