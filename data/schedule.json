@@ -1,0 +1,60 @@
+{
+ "days": {
+  "2026-12-29": [
+   {
+    "home": "ATL",
+    "away": "CHI",
+    "tip_et": "19:00",
+    "seq": 1
+   },
+   {
+    "home": "CHO",
+    "away": "ORL",
+    "tip_et": "19:00",
+    "seq": 2
+   },
+   {
+    "home": "IND",
+    "away": "LAC",
+    "tip_et": "19:00",
+    "seq": 3
+   },
+   {
+    "home": "DAL",
+    "away": "MIA",
+    "tip_et": "20:00",
+    "seq": 4
+   },
+   {
+    "home": "MEM",
+    "away": "SAS",
+    "tip_et": "20:00",
+    "seq": 5
+   },
+   {
+    "home": "OKC",
+    "away": "MIL",
+    "tip_et": "20:00",
+    "seq": 6
+   },
+   {
+    "home": "POR",
+    "away": "BRK",
+    "tip_et": "22:00",
+    "seq": 7
+   },
+   {
+    "home": "SAC",
+    "away": "PHI",
+    "tip_et": "22:00",
+    "seq": 8
+   },
+   {
+    "home": "LAL",
+    "away": "HOU",
+    "tip_et": "22:30",
+    "seq": 9
+   }
+  ]
+ }
+}
