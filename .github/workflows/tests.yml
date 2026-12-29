@@ -20,3 +20,4 @@ jobs:
       - run: python tests/test_app.py
       - run: python tests/test_injuries.py
       - run: python tests/test_absences.py
+      - run: python tests/test_cdn.py
