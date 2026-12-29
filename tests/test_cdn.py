@@ -169,6 +169,46 @@ def test_verify_cdn_passes_on_matching_data_and_flags_differences():
     assert "RESULT: DIFFERENCES FOUND" in flagged and "tov" in flagged and "only in the CDN" in flagged, flagged
 
 
+def test_request_headers_match_the_set_the_cdn_accepted():
+    # tested from GitHub Actions: only this nba_api-style set got 200; Chrome UA, curl and python-default got 403
+    assert nba_cdn.HEADERS["User-Agent"].startswith("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/")
+    assert nba_cdn.HEADERS["Referer"] == "https://www.nba.com/"
+    assert "Origin" not in nba_cdn.HEADERS and "Chrome" not in nba_cdn.HEADERS["User-Agent"]
+
+
+def test_verifier_separates_newer_rows_small_diffs_and_systematic_diffs():
+    import contextlib
+    import io
+    import verify_cdn
+
+    def run(old, new):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ok = verify_cdn.compare_teams(old, new, pd.Timestamp("2026-12-01"))
+        return ok, out.getvalue()
+
+    days = pd.date_range("2026-12-01", periods=50).strftime("%Y-%m-%d")
+    old = pd.DataFrame({"date": days, "team": "BOS", "stl": 7, "trb": 40, "total": 100})
+    # 1. the CDN is newer than the CSV: extra later rows are expected, not a failure
+    newer = pd.concat([old, pd.DataFrame({"date": ["2027-03-01"], "team": ["BOS"], "stl": 7, "trb": 40, "total": 90})])   # after the last CSV date
+    ok, text = run(old, newer)
+    assert ok and "newer than your CSV" in text and "all shared columns match" in text, text
+    # 2. one row off by one in 50 (a box-score correction): reported, but not a failure
+    fixed = old.copy()
+    fixed.loc[3, "stl"] = 8
+    ok, text = run(old, fixed)
+    assert ok and "small differences" in text and "stl" in text and "SYSTEMATIC" not in text, text
+    # 3. a column that differs on every row (like total rebounds did): a mapping problem
+    wrong = old.copy()
+    wrong["trb"] = wrong["trb"] + 5
+    ok, text = run(old, wrong)
+    assert (not ok) and "SYSTEMATIC" in text and "examples for trb" in text, text
+    # 4. a game inside the CSV's date range that the CSV lacks is a real gap
+    gap = pd.concat([old, pd.DataFrame({"date": ["2026-12-10"], "team": ["NYK"], "stl": 7, "trb": 40, "total": 90})])
+    ok, text = run(old, gap)
+    assert (not ok) and "your CSV is missing these games" in text, text
+
+
 if __name__ == "__main__":
     setup_module()
     for name, fn in list(globals().items()):
