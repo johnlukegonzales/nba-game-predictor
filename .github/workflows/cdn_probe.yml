@@ -1,0 +1,70 @@
+name: CDN probe
+
+on:
+  workflow_dispatch:           # run by hand from the Actions tab
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Try several NBA addresses with several header styles
+        run: |
+          python - <<'PY'
+          import subprocess
+          import requests
+
+          URLS = {
+              "schedule (staticData)": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
+              "scoreboard (liveData)": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json",
+              "boxscore (liveData)": "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_0022600350.json",
+              "injury report PDF": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_07_30PM.pdf",
+          }
+          CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          FIREFOX = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0"
+          STYLES = {
+              "python default": {},
+              "browser UA": {"User-Agent": CHROME},
+              "browser UA + referer": {"User-Agent": CHROME, "Referer": "https://www.nba.com/"},
+              "nba_api style": {"User-Agent": FIREFOX, "Referer": "https://www.nba.com/", "Accept-Language": "en-US,en;q=0.9",
+                                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                                "Cache-Control": "max-age=0", "Connection": "keep-alive"},
+          }
+
+          def py(url, headers):
+              try:
+                  r = requests.get(url, headers=headers, timeout=20)
+                  return str(r.status_code), r
+              except Exception as e:
+                  return type(e).__name__, None
+
+          def curl(url):
+              out = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "20", "-w", "%{http_code}", "-A", CHROME,
+                                    "-e", "https://www.nba.com/", url], capture_output=True, text=True)
+              return out.stdout.strip() or "fail"
+
+          cols = list(STYLES) + ["curl"]
+          print(f"{'address':<24}" + "".join(f"{c:<24}" for c in cols))
+          first_block = None
+          for label, url in URLS.items():
+              row = []
+              for name, h in STYLES.items():
+                  code, resp = py(url, h)
+                  row.append(code)
+                  if code in ("403", "401") and first_block is None:
+                      first_block = (label, name, resp)
+              row.append(curl(url))
+              print(f"{label:<24}" + "".join(f"{c:<24}" for c in row))
+          if first_block:
+              label, name, r = first_block
+              print("\nfirst refusal:", label, "|", name, "| server:", r.headers.get("Server"))
+              print("body starts:", r.text[:160].replace("\n", " "))
+          PY
