@@ -21,6 +21,12 @@ import pandas as pd
 from fetch_recent_nba import ABBR_FIX, SEASON_TYPES, build_games, fetch_season
 
 
+def use_cdn():
+    """NBA_SOURCE=cdn switches the daily update to the static files on cdn.nba.com (see nba_cdn.py).
+    Unset (the default) keeps using the stats API, which is what works on your own computer."""
+    return os.environ.get("NBA_SOURCE", "stats").strip().lower() == "cdn"
+
+
 def season_string(day):
     """NBA season containing `day`, e.g. 2026-12-20 -> '2026-27' (season starts in October)."""
     y = day.year if day.month >= 10 else day.year - 1
@@ -49,10 +55,16 @@ def completed_only(raw):
     return raw[two_rows]
 
 
-def update_games(old, today, fetcher=fetch_season):
+def update_games(old, today, fetcher=None):
     """Return (updated_dataframe, n_new_games). `old` is the CSV as read with index_col=0."""
     today = pd.Timestamp(today).normalize()
     last = pd.to_datetime(old["date"]).max()
+    if fetcher is None:
+        if use_cdn():
+            from nba_cdn import team_fetcher
+            fetcher = team_fetcher(since=last - pd.Timedelta(days=3))     # a few days back to catch anything missed
+        else:
+            fetcher = fetch_season
 
     frames = []
     for season in season_strings(last, today):
@@ -129,6 +141,9 @@ def save_atomic(df, path):
 
 # --------------------------------------------------------------------------- schedule
 def _fetch_scoreboard(day):
+    if use_cdn():
+        from nba_cdn import cdn_scoreboard
+        return cdn_scoreboard(day)
     from nba_api.stats.endpoints import scoreboardv2
     from nba_api.stats.static import teams
     sb = scoreboardv2.ScoreboardV2(game_date=pd.Timestamp(day).strftime("%m/%d/%Y"), timeout=60)

@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from fetch_recent_nba import ABBR_FIX, SEASON_TYPES
-from update_data import season_strings
+from update_data import season_strings, use_cdn
 
 COLS = ["date", "team", "player_id", "player", "min", "gmsc"]
 
@@ -110,7 +110,15 @@ def main(team_csv, out, backfill):
     else:
         seasons = season_strings(old["date"].max(), today)
     print("seasons:", seasons[0], "to", seasons[-1], f"({len(seasons)})")
-    combined, n = update_player_games(old, today, seasons, pause=2.0)
+    if use_cdn():
+        if backfill:
+            print("Backfill needs the stats API, which cloud servers can't reach. Run it on your own computer.")
+            return
+        from nba_cdn import player_fetcher
+        fetcher, pause = player_fetcher(since=old["date"].max() - pd.Timedelta(days=3)), 0.0
+    else:
+        fetcher, pause = fetch_player_season, 2.0
+    combined, n = update_player_games(old, today, seasons, fetcher=fetcher, pause=pause)
     if n:
         save_player_games(combined, out)
     total = 0 if combined is None else len(combined)

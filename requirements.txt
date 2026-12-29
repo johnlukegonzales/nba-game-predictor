@@ -5,3 +5,4 @@ scikit-learn==1.9.1
 joblib
 nba_api
 streamlit==1.68.0
+requests
