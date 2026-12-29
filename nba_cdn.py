@@ -18,9 +18,15 @@ import pandas as pd
 
 SCHEDULE_URL = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
 BOXSCORE_URL = "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_{game_id}.json"
-HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
-                         "Chrome/126.0 Safari/537.36",
-           "Referer": "https://www.nba.com/", "Origin": "https://www.nba.com", "Accept": "application/json"}
+# cdn.nba.com answers "Access Denied" (403) to plain Python, curl and Chrome-style headers, including from GitHub's
+# servers, and answers 200 to this nba_api-style set. This exact set was tested from GitHub Actions (cdn_probe.yml);
+# if the CDN starts refusing again, re-run that probe before changing anything.
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0",
+           "Referer": "https://www.nba.com/",
+           "Accept-Language": "en-US,en;q=0.9",
+           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+           "Cache-Control": "max-age=0",
+           "Connection": "keep-alive"}
 # game ids: 002 = regular season, 004 = playoffs (001 preseason, 003 all-star, 005 play-in are not in our data)
 GAME_PREFIX = {"Regular Season": "002", "Playoffs": "004"}
 _BOX = {}                       # game_id -> box score, so teams and players share one request per game
@@ -127,7 +133,8 @@ def box_to_raw(box, date):
             "FG3_PCT": _pct(s["threePointersMade"], s["threePointersAttempted"]),
             "FTM": s["freeThrowsMade"], "FTA": s["freeThrowsAttempted"],
             "FT_PCT": _pct(s["freeThrowsMade"], s["freeThrowsAttempted"]),
-            "OREB": s["reboundsOffensive"], "DREB": s["reboundsDefensive"], "REB": s["reboundsTotal"],
+            "OREB": s["reboundsOffensive"], "DREB": s["reboundsDefensive"],
+            "REB": s["reboundsOffensive"] + s["reboundsDefensive"],     # the CDN's own reboundsTotal differs from your CSV
             "AST": s["assists"], "STL": s["steals"], "BLK": s["blocks"],
             "TOV": s.get("turnoversTotal", s["turnovers"]), "PF": s["foulsPersonal"],
             "PTS": pts, "PLUS_MINUS": pts - opp_pts})
@@ -168,7 +175,9 @@ def _make_fetcher(since, kind, getter=None, pause=0.1):
         s = s[(s["status"] == 3) & s["game_id"].str.startswith(GAME_PREFIX[season_type])
               & (pd.to_datetime(s["date"]) >= pd.Timestamp(since))]
         frames = []
-        for r in s.itertuples():
+        for i, r in enumerate(s.itertuples(), 1):
+            if getter is None and (i == 1 or i % 25 == 0 or i == len(s)):
+                print(f"  fetching box scores ({kind}): {i} of {len(s)}", flush=True)
             team_raw, player_raw = box_to_raw(get_box(r.game_id, getter), r.date)
             if team_raw is not None:
                 frames.append(team_raw if kind == "team" else player_raw)

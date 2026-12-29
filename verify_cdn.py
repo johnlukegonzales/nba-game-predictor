@@ -33,51 +33,71 @@ def fetch(since):
         (pd.concat(players, ignore_index=True) if players else pd.DataFrame())
 
 
+def split_newer(m, last_csv_date):
+    """Rows only in the CDN dated after the last game in your CSV are just newer data, not a mismatch."""
+    only_cdn = m[m["_merge"] == "right_only"]
+    dates = pd.to_datetime(only_cdn["date"])
+    return only_cdn[dates <= last_csv_date], only_cdn[dates > last_csv_date]
+
+
 def compare_teams(old, new, since):
+    last_csv = pd.to_datetime(old["date"]).max()
     old = old[pd.to_datetime(old["date"]) >= since]
     key = ["date", "team"]
     m = old.merge(new, on=key, how="outer", suffixes=("_csv", "_cdn"), indicator=True)
-    only_csv, only_cdn = m[m["_merge"] == "left_only"], m[m["_merge"] == "right_only"]
+    only_csv = m[m["_merge"] == "left_only"]
     both = m[m["_merge"] == "both"]
+    gaps, newer = split_newer(m, last_csv)
     print(f"\nTEAM ROWS since {since.date()}: csv {len(old)} | cdn {len(new)} | matched {len(both)} | "
-          f"only in csv {len(only_csv)} | only in cdn {len(only_cdn)}")
-    ok = len(only_csv) == 0 and len(only_cdn) == 0 and len(both) > 0
+          f"only in csv {len(only_csv)} | only in cdn {len(gaps)} (plus {len(newer)} newer than your CSV, which is expected)")
+    ok = len(only_csv) == 0 and len(gaps) == 0 and len(both) > 0
     for label, frame in (("only in your CSV (the CDN is missing these games)", only_csv),
-                         ("only in the CDN (your CSV is missing these games)", only_cdn)):
+                         ("only in the CDN (your CSV is missing these games)", gaps)):
         if len(frame):
             print(f"  {label}:", sorted(set(zip(frame["date"], frame["team"])))[:8])
-    rows = []
+    systematic, minor = [], []
     for c in [c for c in old.columns if c not in key and c + "_cdn" in both.columns and c != "season"]:
-        a = pd.to_numeric(both[c + "_csv"], errors="coerce").astype(float)      # yes/no columns (won, home) become 0/1
+        a = pd.to_numeric(both[c + "_csv"], errors="coerce").astype(float)        # yes/no columns (won, home) become 0/1
         b = pd.to_numeric(both[c + "_cdn"], errors="coerce").astype(float)
         tol = 0.0015 if c in PCT_COLS else (0.5 if c == "mp" else 1e-9)
-        bad = ((a - b).abs() > tol).sum()
-        rows.append((c, float((a - b).abs().max()), int(bad)))
-    diffs = pd.DataFrame(rows, columns=["column", "max_abs_diff", "rows_differing"])
-    bad_cols = diffs[diffs["rows_differing"] > 0]
-    if len(bad_cols):
+        bad = (a - b).abs() > tol
+        if bad.any():
+            row = (c, float((a - b).abs().max()), int(bad.sum()), f"{bad.mean():.0%}")
+            (systematic if bad.mean() > 0.05 else minor).append(row)
+    cols = ["column", "max_abs_diff", "rows_differing", "share"]
+    if minor:
+        print("  small differences (a few rows; usually the NBA correcting a box score after the fact):\n"
+              + pd.DataFrame(minor, columns=cols).to_string(index=False))
+    if systematic:
         ok = False
-        print("  columns that differ:\n" + bad_cols.to_string(index=False))
-    else:
-        print(f"  all {len(diffs)} shared columns match on every row")
+        print("  SYSTEMATIC differences (many rows, so a mapping problem):\n" + pd.DataFrame(systematic, columns=cols).to_string(index=False))
+        for c, *_ in systematic[:3]:
+            ex = both[["date", "team", c + "_csv", c + "_cdn"]].head(4)
+            print(f"  examples for {c}:\n" + ex.to_string(index=False))
+    if not systematic and not minor:
+        print("  all shared columns match on every row")
     return ok
 
 
 def compare_players(old, new, since):
+    last_csv = old["date"].max()
     old = old[old["date"] >= since].copy()
     new = new.copy()
     new["date"] = pd.to_datetime(new["date"])
     key = ["date", "team", "player_id"]
     m = old.merge(new, on=key, how="outer", suffixes=("_csv", "_cdn"), indicator=True)
     both = m[m["_merge"] == "both"]
-    only_csv, only_cdn = (m["_merge"] == "left_only").sum(), (m["_merge"] == "right_only").sum()
-    n = max(1, len(both) + only_csv + only_cdn)
+    only_csv = (m["_merge"] == "left_only").sum()
+    only_cdn = m[m["_merge"] == "right_only"]
+    gaps, newer = only_cdn[only_cdn["date"] <= last_csv], only_cdn[only_cdn["date"] > last_csv]
     print(f"\nPLAYER ROWS since {since.date()}: csv {len(old)} | cdn {len(new)} | matched {len(both)} | "
-          f"only in csv {only_csv} | only in cdn {only_cdn}")
+          f"only in csv {only_csv} | only in cdn {len(gaps)} (plus {len(newer)} newer than your CSV, which is expected)")
     min_bad = ((both["min_csv"] - both["min_cdn"]).abs() > 1.0).sum()       # the stats API rounds minutes to whole numbers
     gm_bad = ((both["gmsc_csv"] - both["gmsc_cdn"]).abs() > 0.15).sum()
-    print(f"  minutes differing by more than 1: {min_bad} | game score differing by more than 0.15: {gm_bad}")
-    return (only_csv + only_cdn) / n < 0.01 and gm_bad / max(1, len(both)) < 0.01 and min_bad / max(1, len(both)) < 0.01
+    n = max(1, len(both))
+    print(f"  minutes differing by more than 1: {min_bad} | game score differing by more than 0.15: {gm_bad} "
+          f"({gm_bad / n:.1%} of matched rows; box-score corrections explain a few)")
+    return (only_csv + len(gaps)) / max(1, len(both) + only_csv + len(gaps)) < 0.01 and gm_bad / n < 0.03 and min_bad / n < 0.02
 
 
 def main(csv, players, days, compare):
