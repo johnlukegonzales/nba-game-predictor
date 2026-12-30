@@ -35,7 +35,7 @@ ol{margin:0;padding:0;list-style:none}
 details>summary{list-style:none;cursor:pointer}
 details>summary::-webkit-details-marker{display:none}
 summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.names{margin:.55rem 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.names{margin:.55rem 0 0;display:flex;justify-content:flex-end}
 .more{color:var(--muted);font-size:.85rem;white-space:nowrap}
 .more::after{content:"+";margin-left:.45em;font-weight:800}
 details[open] .more::after{content:"\2212"}
@@ -170,7 +170,7 @@ function gameItem(r, final, inj){
   band.setAttribute("aria-label", `${name(r.away_team)} ${away}%, ${name(r.home_team)} ${home}%`);
   band.append(side(r.away_team, away, !pickHome, false), side(r.home_team, home, pickHome, true));
   const names = el("div", "names");
-  names.append(el("span", null, `${name(r.away_team)} at ${name(r.home_team)}`), el("span", "more", "Details"));
+  names.append(el("span", "more", "Details"));
   sum.append(band, names);
   det.append(sum);
   let d = close ? `Close call, slight lean to ${code(pickAbbr)} (${pickPct}%).` : `Pick: ${code(pickAbbr)} (${pickPct}%).`;
