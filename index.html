@@ -162,19 +162,20 @@ function gameItem(r, final, inj){
   const home = Math.round(r.p * 100), away = 100 - home;
   const pickHome = r.p >= 0.5, close = Math.abs(r.p - 0.5) < 0.03;
   const pickAbbr = pickHome ? r.home_team : r.away_team, pickPct = pickHome ? home : away;
+  const otherAbbr = pickHome ? r.away_team : r.home_team, otherPct = pickHome ? away : home;
   const li = el("li", "game");
   const det = el("details");
   const sum = el("summary");
   const band = el("div", "band");
   band.setAttribute("role", "img");
-  band.setAttribute("aria-label", `${name(r.away_team)} ${away}%, ${name(r.home_team)} ${home}%`);
-  band.append(side(r.away_team, away, !pickHome, false), side(r.home_team, home, pickHome, true));
+  band.setAttribute("aria-label", `Predicted winner ${name(pickAbbr)} ${pickPct}%, ${name(otherAbbr)} ${otherPct}%`);
+  band.append(side(pickAbbr, pickPct, true, false), side(otherAbbr, otherPct, false, true));   // the predicted winner is always on the left
   const names = el("div", "names");
   names.append(el("span", "more", "Details"));
   sum.append(band, names);
   det.append(sum);
   let d = close ? `Close call, slight lean to ${code(pickAbbr)} (${pickPct}%).` : `Pick: ${code(pickAbbr)} (${pickPct}%).`;
-  d += ` Fair line ${code(r.home_team)} ${line(r.p)}, ${code(r.away_team)} ${line(1 - r.p)}.`;
+  d += ` Home team: ${code(r.home_team)}. Fair line ${code(r.home_team)} ${line(r.p)}, ${code(r.away_team)} ${line(1 - r.p)}.`;
   if (final && r.won !== null){
     const winner = r.won === 1 ? r.home_team : r.away_team;
     d += ` Final: ${code(winner)} won, so the pick was ${winner === pickAbbr ? "right" : "wrong"}.`;
@@ -215,7 +216,7 @@ async function load(){
   $("title").textContent = final
     ? `Last results, ${fmt(day, {month: "long", day: "numeric"})}`
     : `${WORDS[games.length] || games.length} game${games.length === 1 ? "" : "s"} ${when}`;
-  $("dek").textContent = "Each bar splits the model's chance of a win between the two teams, away team on the left and home team on the right. The team it picks is filled in its colors, with a stripe along the bottom." + (games.some(r => (times.get(gameKey(r)) || {}).tip) ? " Games are listed by tip-off time, Eastern." : "");
+  $("dek").textContent = "Each bar splits the model's chance of a win between the two teams. The team the model picks is always on the left, filled in its colors with a stripe along the bottom. Which team is at home is listed under Details." + (games.some(r => (times.get(gameKey(r)) || {}).tip) ? " Games are listed by tip-off time, Eastern." : "");
   document.title = $("title").textContent + " | NBA game odds";
 
   if (sample){
