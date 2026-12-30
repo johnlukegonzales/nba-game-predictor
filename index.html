@@ -20,11 +20,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--text)}
 main{max-width:46rem;margin:0 auto;padding:clamp(1.5rem,5vw,3.5rem) 1.25rem 3.5rem}
-h1{font:900 clamp(2.1rem,8vw,3.6rem)/1.02 var(--display);letter-spacing:-.015em;margin:0 0 1.1rem}
+h1{font:900 clamp(2.1rem,8vw,3.6rem)/1.02 var(--display);letter-spacing:-.015em;margin:0 0 1.8rem}
 .date{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
-.dek{max-width:34rem;margin:0 0 2.6rem}
+.dek{margin:.9rem 0 0}
 ol{margin:0;padding:0;list-style:none}
-.game{margin:0 0 2.2rem}
+.game{margin:0 0 1.9rem}
 .band{display:flex;height:5.4rem;border:2px solid var(--ink)}
 .side{display:flex;flex-direction:column;justify-content:space-between;min-width:6rem;padding:.45rem .75rem;background:var(--off);color:var(--ink)}
 .side.pick{background:var(--team,var(--pick));color:var(--on-team,#fff);box-shadow:inset 0 -.32rem 0 currentColor;padding-bottom:.7rem}
@@ -32,13 +32,21 @@ ol{margin:0;padding:0;list-style:none}
 .abbr{font:800 1.05rem/1 var(--display);letter-spacing:.02em}
 .pct{font:800 2.3rem/.95 var(--display);font-variant-numeric:tabular-nums}
 .pct small{font-size:1.1rem;margin-left:.08em}
-.names{margin:.55rem 0 0}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.names{margin:.55rem 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.more{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.more::after{content:"+";margin-left:.45em;font-weight:800}
+details[open] .more::after{content:"\2212"}
+.body{margin-top:.5rem;padding-left:.8rem;border-left:3px solid var(--rule)}
 .inj{margin:.3rem 0 0;color:var(--muted);font-size:.9rem}
 .inj strong{color:var(--ink);font-weight:800}
 .detail{margin:0;color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
-.notes{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.4rem;max-width:36rem}
-.notes p{margin:0 0 1rem}
-.foot{color:var(--muted);font-size:.875rem;max-width:36rem}
+.about{margin-top:2.6rem;border-top:1px solid var(--rule);padding-top:1rem;max-width:36rem}
+.about>summary{font-weight:800;font-size:.95rem}
+.about p{margin:.9rem 0 0}
+.foot{color:var(--muted);font-size:.875rem}
 .sample{border-left:3px solid var(--ink);padding-left:.8rem;margin:0 0 2rem;color:var(--muted);font-size:.95rem}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
@@ -47,16 +55,19 @@ ol{margin:0;padding:0;list-style:none}
 <main>
   <p class="date" id="date"></p>
   <h1 id="title">Loading the games</h1>
-  <p class="dek" id="dek"></p>
   <p class="sample" id="sample" hidden></p>
   <ol id="games"></ol>
-  <section class="notes" id="notes" hidden>
+  <details class="about">
+    <summary>About these numbers</summary>
+    <p class="dek" id="dek"></p>
+    <div id="notes" hidden>
     <p>The model only knows each team's results so far this season and last. It has no idea who is injured, resting or traded, so a 60% pick still loses about four games in ten.</p>
     <p>A fair line is the American odds that a win chance implies with no sportsbook margin added. It is the model's opinion, not a price anyone will offer you.</p>
     <p id="injnote" hidden>The injury lines come from the NBA's official report. The model does not use them. Teams keep updating the report until tip-off, so check it again before the game.</p>
     <p id="record"></p>
-  </section>
-  <p class="foot" id="foot"></p>
+    </div>
+    <p class="foot" id="foot"></p>
+  </details>
 </main>
 <script>
 const TEAMS = {ATL:"Atlanta Hawks",BOS:"Boston Celtics",BRK:"Brooklyn Nets",CHI:"Chicago Bulls",CHO:"Charlotte Hornets",CLE:"Cleveland Cavaliers",DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",LAC:"Los Angeles Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHO:"Phoenix Suns",POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
@@ -68,6 +79,8 @@ const SAMPLE = `game_date,home_team,away_team,p_home,model_version,trained_throu
 const WORDS = ["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen"];
 const $ = id => document.getElementById(id);
 const name = a => TEAMS[a] || a;
+const DISPLAY = {CHO: "CHA"};        // codes as shown on the page; the data files keep the CSV's own codes
+const code = a => DISPLAY[a] || a;
 
 function parse(text){
   const [head, ...lines] = text.trim().split(/\r?\n/);
@@ -95,7 +108,7 @@ function side(abbr, pct, isPick, isHome){
   const s = el("div", "side" + (isPick ? " pick" : "") + (isHome ? " home" : ""));
   s.style.flex = pct + " 1 0";
   if (isPick && COLORS[abbr]) { s.style.setProperty("--team", COLORS[abbr][0]); s.style.setProperty("--on-team", COLORS[abbr][1]); }
-  s.append(el("span", "abbr", abbr));
+  s.append(el("span", "abbr", code(abbr)));
   const p = el("span", "pct", String(pct)); p.append(el("small", null, "%"));
   s.append(p);
   return s;
@@ -112,7 +125,7 @@ function injLine(abbr, inj, day){
   const t = inj && inj.teams.find(x => x.team === abbr && x.date === day);
   if (!t) return null;
   const p = el("p", "inj");
-  p.append(el("strong", null, abbr + " "));
+  p.append(el("strong", null, code(abbr) + " "));
   const parts = ["Out", "Doubtful", "Questionable", "Probable"].map(st => {
     const ps = t.players.filter(x => x.status === st);
     return ps.length ? st + ": " + ps.map(x => x.reason ? `${x.player} (${x.reason})` : x.player).join(", ") : null;
@@ -150,20 +163,28 @@ function gameItem(r, final, inj){
   const pickHome = r.p >= 0.5, close = Math.abs(r.p - 0.5) < 0.03;
   const pickAbbr = pickHome ? r.home_team : r.away_team, pickPct = pickHome ? home : away;
   const li = el("li", "game");
+  const det = el("details");
+  const sum = el("summary");
   const band = el("div", "band");
   band.setAttribute("role", "img");
   band.setAttribute("aria-label", `${name(r.away_team)} ${away}%, ${name(r.home_team)} ${home}%`);
   band.append(side(r.away_team, away, !pickHome, false), side(r.home_team, home, pickHome, true));
-  li.append(band, el("p", "names", `${name(r.away_team)} at ${name(r.home_team)}`));
-  let d = close ? `Close call, slight lean to ${pickAbbr} (${pickPct}%).` : `Pick: ${pickAbbr} (${pickPct}%).`;
-  d += ` Fair line ${r.home_team} ${line(r.p)}, ${r.away_team} ${line(1 - r.p)}.`;
+  const names = el("div", "names");
+  names.append(el("span", null, `${name(r.away_team)} at ${name(r.home_team)}`), el("span", "more", "Details"));
+  sum.append(band, names);
+  det.append(sum);
+  let d = close ? `Close call, slight lean to ${code(pickAbbr)} (${pickPct}%).` : `Pick: ${code(pickAbbr)} (${pickPct}%).`;
+  d += ` Fair line ${code(r.home_team)} ${line(r.p)}, ${code(r.away_team)} ${line(1 - r.p)}.`;
   if (final && r.won !== null){
     const winner = r.won === 1 ? r.home_team : r.away_team;
-    d += ` Final: ${winner} won, so the pick was ${winner === pickAbbr ? "right" : "wrong"}.`;
+    d += ` Final: ${code(winner)} won, so the pick was ${winner === pickAbbr ? "right" : "wrong"}.`;
   }
   if (/_inj/.test(r.model_version || "") && String(r.model_version).endsWith("+noinj")) d += " No injury report for this game, so this pick ignores injuries.";
-  li.append(el("p", "detail", d));
-  [injLine(r.away_team, inj, r.game_date), injLine(r.home_team, inj, r.game_date)].forEach(x => x && li.append(x));
+  const body = el("div", "body");
+  body.append(el("p", "detail", d));
+  [injLine(r.away_team, inj, r.game_date), injLine(r.home_team, inj, r.game_date)].forEach(x => x && body.append(x));
+  det.append(body);
+  li.append(det);
   return li;
 }
 
