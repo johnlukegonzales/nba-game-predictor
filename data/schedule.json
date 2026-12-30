@@ -55,6 +55,44 @@
     "tip_et": "22:30",
     "seq": 9
    }
+  ],
+  "2026-12-30": [
+   {
+    "home": "DET",
+    "away": "NOP",
+    "tip_et": "19:00",
+    "seq": 1
+   },
+   {
+    "home": "TOR",
+    "away": "WAS",
+    "tip_et": "19:30",
+    "seq": 2
+   },
+   {
+    "home": "CHI",
+    "away": "BOS",
+    "tip_et": "20:00",
+    "seq": 3
+   },
+   {
+    "home": "PHO",
+    "away": "PHI",
+    "tip_et": "21:00",
+    "seq": 4
+   },
+   {
+    "home": "UTA",
+    "away": "NYK",
+    "tip_et": "21:00",
+    "seq": 5
+   },
+   {
+    "home": "GSW",
+    "away": "HOU",
+    "tip_et": "22:00",
+    "seq": 6
+   }
   ]
  }
 }
