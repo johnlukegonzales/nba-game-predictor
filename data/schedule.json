@@ -93,6 +93,62 @@
     "tip_et": "22:00",
     "seq": 6
    }
+  ],
+  "2026-12-31": [
+   {
+    "home": "CHO",
+    "away": "SAS",
+    "tip_et": "13:00",
+    "seq": 1
+   },
+   {
+    "home": "ATL",
+    "away": "MIL",
+    "tip_et": "15:00",
+    "seq": 2
+   },
+   {
+    "home": "CLE",
+    "away": "LAC",
+    "tip_et": "15:00",
+    "seq": 3
+   },
+   {
+    "home": "IND",
+    "away": "ORL",
+    "tip_et": "15:00",
+    "seq": 4
+   },
+   {
+    "home": "MIN",
+    "away": "DEN",
+    "tip_et": "16:00",
+    "seq": 5
+   },
+   {
+    "home": "SAC",
+    "away": "BRK",
+    "tip_et": "18:00",
+    "seq": 6
+   },
+   {
+    "home": "NOP",
+    "away": "LAL",
+    "tip_et": "20:00",
+    "seq": 7
+   },
+   {
+    "home": "OKC",
+    "away": "MIA",
+    "tip_et": "20:00",
+    "seq": 8
+   },
+   {
+    "home": "PHO",
+    "away": "NYK",
+    "tip_et": "21:00",
+    "seq": 9
+   }
   ]
  }
 }

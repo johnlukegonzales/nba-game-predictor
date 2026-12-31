@@ -1,143 +1,296 @@
 {
- "report_time_et": "2026-12-30 15:00",
- "fetched_at_utc": "2026-12-30T20:00:20+00:00",
+ "report_time_et": "2026-12-31 15:15",
+ "fetched_at_utc": "2026-12-31T20:22:54+00:00",
  "teams": [
   {
-   "date": "2026-12-30",
-   "team": "BOS",
+   "date": "2026-12-31",
+   "team": "ATL",
    "pending": false,
    "players": [
     {
-     "player": "Devin Carter",
+     "player": "Mouhamed Gueye",
      "status": "Out",
-     "reason": "right wrist sprain"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "team": "CHI",
-   "pending": false,
-   "players": [
-    {
-     "player": "Nic Claxton",
-     "status": "Probable",
-     "reason": "left midfoot sprain"
+     "reason": "left foot fracture"
     },
     {
-     "player": "Zach Collins",
-     "status": "Probable",
-     "reason": "illness"
-    },
-    {
-     "player": "Jalen Smith",
-     "status": "Out",
-     "reason": "left calf strain"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "team": "DET",
-   "pending": false,
-   "players": [
-    {
-     "player": "John Collins",
+     "player": "Jalen Johnson",
      "status": "Out",
      "reason": "left ankle sprain"
     },
     {
-     "player": "Cade Cunningham",
+     "player": "Jock Landale",
      "status": "Out",
-     "reason": "right knee tendinopathy"
+     "reason": "left knee inflammation"
     },
     {
-     "player": "Jalen Duren",
-     "status": "Questionable",
-     "reason": "right hamstring injury management"
-    },
-    {
-     "player": "Taurean Prince",
+     "player": "Asa Newell",
      "status": "Out",
-     "reason": "right knee arthroscopy"
+     "reason": "left great toe surgery"
     },
     {
-     "player": "Tolu Smith",
-     "status": "Questionable",
-     "reason": "right knee sprain"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "team": "GSW",
-   "pending": false,
-   "players": [
-    {
-     "player": "Jimmy Butler III",
+     "player": "Henri Veesaar",
      "status": "Out",
      "reason": "right acl repair / surgery"
     },
     {
-     "player": "Stephen Curry",
+     "player": "Aaron Wiggins",
      "status": "Out",
-     "reason": "right knee contusion / bone bruise"
-    },
-    {
-     "player": "Draymond Green",
-     "status": "Out",
-     "reason": "not with team"
-    },
-    {
-     "player": "De'Anthony Melton",
-     "status": "Out",
-     "reason": "left knee injury management"
-    },
-    {
-     "player": "Moses Moody",
-     "status": "Out",
-     "reason": "not with team"
-    },
-    {
-     "player": "Kristaps Porzingis",
-     "status": "Out",
-     "reason": "not with team"
-    },
-    {
-     "player": "Will Richard",
-     "status": "Questionable",
-     "reason": "left low back soreness"
+     "reason": "left achilles tendinitis / tendinopathy"
     }
    ]
   },
   {
-   "date": "2026-12-30",
-   "team": "HOU",
-   "pending": true,
-   "players": []
+   "date": "2026-12-31",
+   "team": "BRK",
+   "pending": false,
+   "players": [
+    {
+     "player": "Nolan Traore",
+     "status": "Out",
+     "reason": "right hamstring strain"
+    }
+   ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
+   "team": "CHO",
+   "pending": false,
+   "players": [
+    {
+     "player": "Kon Knueppel",
+     "status": "Out",
+     "reason": "left hamstring strain"
+    },
+    {
+     "player": "Coby White",
+     "status": "Out",
+     "reason": "left groin strain"
+    },
+    {
+     "player": "Grant Williams",
+     "status": "Out",
+     "reason": "personal reasons"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "CLE",
+   "pending": false,
+   "players": [
+    {
+     "player": "Nae'Qwan Tomlin",
+     "status": "Out",
+     "reason": "low back stress reaction"
+    },
+    {
+     "player": "Jaylon Tyson",
+     "status": "Out",
+     "reason": "right ankle injury management"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "DEN",
+   "pending": false,
+   "players": [
+    {
+     "player": "Trevon Brazile",
+     "status": "Out",
+     "reason": "right thumb sprain"
+    },
+    {
+     "player": "Rui Hachimura",
+     "status": "Out",
+     "reason": "illness"
+    },
+    {
+     "player": "Derrick Jones Jr.",
+     "status": "Out",
+     "reason": "right adductor strain"
+    },
+    {
+     "player": "Spencer Jones",
+     "status": "Out",
+     "reason": "left thumb sprain"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "IND",
+   "pending": false,
+   "players": [
+    {
+     "player": "Tyrese Haliburton",
+     "status": "Out",
+     "reason": "left hamstring strain"
+    },
+    {
+     "player": "Quenton Jackson",
+     "status": "Out",
+     "reason": "left 5th metatarsal fracture (jones fracture)"
+    },
+    {
+     "player": "Ben Sheppard",
+     "status": "Out",
+     "reason": "left meniscus surgery"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "LAC",
+   "pending": false,
+   "players": [
+    {
+     "player": "Bradley Beal",
+     "status": "Out",
+     "reason": "right knee injury management"
+    },
+    {
+     "player": "Baba Miller",
+     "status": "Out",
+     "reason": "right foot injury management"
+    },
+    {
+     "player": "Jordan Miller",
+     "status": "Out",
+     "reason": "left rotator cuff surgery"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "LAL",
+   "pending": false,
+   "players": [
+    {
+     "player": "Walker Kessler",
+     "status": "Questionable",
+     "reason": "illness"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "MIA",
+   "pending": false,
+   "players": [
+    {
+     "player": "Tim Hardaway Jr.",
+     "status": "Questionable",
+     "reason": "head illness"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "MIL",
+   "pending": false,
+   "players": [
+    {
+     "player": "Jaime Jaquez Jr.",
+     "status": "Out",
+     "reason": "left ankle synovitis"
+    },
+    {
+     "player": "Kyle Kuzma",
+     "status": "Out",
+     "reason": "right external oblique muscle strain"
+    },
+    {
+     "player": "Ryan Rollins",
+     "status": "Out",
+     "reason": "lumbar spine spasm"
+    },
+    {
+     "player": "Myles Turner",
+     "status": "Out",
+     "reason": "right mcl sprain"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "team": "MIN",
+   "pending": false,
+   "players": [
+    {
+     "player": "Joan Beringer",
+     "status": "Out",
+     "reason": "left knee sprain"
+    },
+    {
+     "player": "Jaylen Clark",
+     "status": "Out",
+     "reason": "right hamstring strain"
+    },
+    {
+     "player": "Anthony Edwards",
+     "status": "Out",
+     "reason": "right knee arthroscopy"
+    },
+    {
+     "player": "Bones Hyland",
+     "status": "Out",
+     "reason": "right ankle sprain"
+    },
+    {
+     "player": "Jonathan Kuminga",
+     "status": "Out",
+     "reason": "right shoulder sprain"
+    },
+    {
+     "player": "Terrence Shannon Jr",
+     "status": "Out",
+     "reason": "left wrist contusion"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
    "team": "NOP",
    "pending": false,
    "players": [
     {
      "player": "Saddiq Bey",
-     "status": "Out",
+     "status": "Questionable",
      "reason": "illness"
+    },
+    {
+     "player": "Herbert Jones",
+     "status": "Questionable",
+     "reason": "right ankle soreness"
     },
     {
      "player": "Michael Porter Jr.",
      "status": "Questionable",
      "reason": "illness"
+    },
+    {
+     "player": "Zion Williamson",
+     "status": "Out",
+     "reason": "lower back pain"
     }
    ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "team": "NYK",
    "pending": false,
    "players": [
+    {
+     "player": "OG Anunoby",
+     "status": "Out",
+     "reason": "left toe sprain"
+    },
+    {
+     "player": "Jalen Brunson",
+     "status": "Questionable",
+     "reason": "right cervical compression"
+    },
     {
      "player": "Mohamed Diawara",
      "status": "Out",
@@ -147,33 +300,85 @@
      "player": "Miles McBride",
      "status": "Out",
      "reason": "left athletic pubalgia"
+    },
+    {
+     "player": "Landry Shamet",
+     "status": "Out",
+     "reason": "right calf injury recovery"
     }
    ]
   },
   {
-   "date": "2026-12-30",
-   "team": "PHI",
+   "date": "2026-12-31",
+   "team": "OKC",
    "pending": false,
    "players": [
     {
-     "player": "Joel Embiid",
+     "player": "Chet Holmgren",
      "status": "Out",
-     "reason": "left ankle sprain/bone bruise injury management"
+     "reason": "right knee/ injury recovery"
     },
     {
-     "player": "Ariel Hukporti",
+     "player": "Ajay Mitchell",
      "status": "Out",
-     "reason": "right achilles tendon rupture / tear"
+     "reason": "left knee/ torn acl- mcl"
     },
     {
-     "player": "LeBron James",
+     "player": "Thomas Sorber",
      "status": "Out",
-     "reason": "low back/sciatica management"
+     "reason": "right knee surgery"
+    },
+    {
+     "player": "Cason Wallace",
+     "status": "Out",
+     "reason": "left shoulder surgery"
+    },
+    {
+     "player": "Jalen Williams",
+     "status": "Out",
+     "reason": "left ankle surgery"
     }
    ]
   },
   {
-   "date": "2026-12-30",
+   "date": "2026-12-31",
+   "team": "ORL",
+   "pending": false,
+   "players": [
+    {
+     "player": "Paolo Banchero",
+     "status": "Out",
+     "reason": "right high ankle sprain"
+    },
+    {
+     "player": "Goga Bitadze",
+     "status": "Out",
+     "reason": "left ruptured pectoral tendon"
+    },
+    {
+     "player": "Jonathan Isaac",
+     "status": "Out",
+     "reason": "left knee injury management"
+    },
+    {
+     "player": "Izaiyah Nelson",
+     "status": "Out",
+     "reason": "left ankle injury recovery"
+    },
+    {
+     "player": "Noah Penda",
+     "status": "Out",
+     "reason": "right partially torn hamstring"
+    },
+    {
+     "player": "Franz Wagner",
+     "status": "Out",
+     "reason": "left ankle sprain"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
    "team": "PHO",
    "pending": false,
    "players": [
@@ -195,206 +400,123 @@
    ]
   },
   {
-   "date": "2026-12-30",
-   "team": "TOR",
+   "date": "2026-12-31",
+   "team": "SAC",
    "pending": false,
    "players": [
     {
-     "player": "Scottie Barnes",
+     "player": "Leaky Black",
      "status": "Out",
-     "reason": "right knee strain"
+     "reason": "left plantar fasciitis"
     },
     {
-     "player": "Nate Bittle",
-     "status": "Questionable",
-     "reason": "right shin / tibia inflammation"
+     "player": "De'Andre Hunter",
+     "status": "Out",
+     "reason": "right hip soreness / tightness"
     },
     {
-     "player": "Trayce Jackson-Davis",
+     "player": "Ben Simmons",
      "status": "Out",
-     "reason": "left ankle sprain"
+     "reason": "right achilles tendon repair / surgery"
     },
     {
-     "player": "Kawhi Leonard",
+     "player": "Gabe Vincent",
      "status": "Out",
-     "reason": "left knee surgery"
-    },
-    {
-     "player": "Immanuel Quickley",
-     "status": "Questionable",
-     "reason": "right finger sprain"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "team": "UTA",
-   "pending": false,
-   "players": [
-    {
-     "player": "Josh Green",
-     "status": "Out",
-     "reason": "right ankle sprain"
-    },
-    {
-     "player": "Jaxson Hayes",
-     "status": "Questionable",
-     "reason": "left knee tendinitis"
-    },
-    {
-     "player": "Jusuf Nurkic",
-     "status": "Out",
-     "reason": "right foot / heel injury management"
-    },
-    {
-     "player": "Darryn Peterson",
-     "status": "Out",
-     "reason": "right adductor strain"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "team": "WAS",
-   "pending": false,
-   "players": [
-    {
-     "player": "Justin Champagnie",
-     "status": "Out",
-     "reason": "right foot surgery"
-    },
-    {
-     "player": "Anthony Davis",
-     "status": "Out",
-     "reason": "not with team"
-    },
-    {
-     "player": "Kyshawn George",
-     "status": "Out",
-     "reason": "right groin strain"
-    },
-    {
-     "player": "Will Riley",
-     "status": "Out",
-     "reason": "migraine"
-    },
-    {
-     "player": "Tristan Vukcevic",
-     "status": "Out",
-     "reason": "left hip impingement"
-    },
-    {
-     "player": "Jamir Watkins",
-     "status": "Out",
-     "reason": "left acl repair / surgery"
+     "reason": "right mcl sprain"
     }
    ]
   },
   {
    "date": "2026-12-31",
-   "team": "ATL",
+   "team": "SAS",
+   "pending": false,
+   "players": [
+    {
+     "player": "De'Aaron Fox",
+     "status": "Out",
+     "reason": "right hamstring strain"
+    },
+    {
+     "player": "Keldon Johnson",
+     "status": "Out",
+     "reason": "right hamstring strain"
+    },
+    {
+     "player": "Jayden Quaintance",
+     "status": "Out",
+     "reason": "right knee surgery"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "team": "BOS",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "BRK",
+   "date": "2027-01-01",
+   "team": "DAL",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "CHO",
+   "date": "2027-01-01",
+   "team": "DET",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "CLE",
+   "date": "2027-01-01",
+   "team": "HOU",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "DEN",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
-   "team": "IND",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "team": "LAC",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "LAL",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
-   "team": "MIA",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "team": "MIL",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "MIN",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
-   "team": "NOP",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
-   "team": "NYK",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
-   "team": "OKC",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "team": "ORL",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "PHO",
+   "date": "2027-01-01",
+   "team": "PHI",
    "pending": true,
    "players": []
   },
   {
-   "date": "2026-12-31",
-   "team": "SAC",
-   "pending": true,
-   "players": []
-  },
-  {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "team": "SAS",
+   "pending": true,
+   "players": []
+  },
+  {
+   "date": "2027-01-01",
+   "team": "TOR",
+   "pending": true,
+   "players": []
+  },
+  {
+   "date": "2027-01-01",
+   "team": "UTA",
+   "pending": true,
+   "players": []
+  },
+  {
+   "date": "2027-01-01",
+   "team": "WAS",
    "pending": true,
    "players": []
   }
