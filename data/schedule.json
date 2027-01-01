@@ -149,6 +149,44 @@
     "tip_et": "21:00",
     "seq": 9
    }
+  ],
+  "2027-01-01": [
+   {
+    "home": "WAS",
+    "away": "SAS",
+    "tip_et": "17:00",
+    "seq": 1
+   },
+   {
+    "home": "DET",
+    "away": "ORL",
+    "tip_et": "19:30",
+    "seq": 2
+   },
+   {
+    "home": "TOR",
+    "away": "LAC",
+    "tip_et": "19:30",
+    "seq": 3
+   },
+   {
+    "home": "MIL",
+    "away": "PHI",
+    "tip_et": "20:00",
+    "seq": 4
+   },
+   {
+    "home": "HOU",
+    "away": "DAL",
+    "tip_et": "20:30",
+    "seq": 5
+   },
+   {
+    "home": "UTA",
+    "away": "BOS",
+    "tip_et": "21:30",
+    "seq": 6
+   }
   ]
  }
 }
